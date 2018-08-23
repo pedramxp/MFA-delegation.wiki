@@ -15,7 +15,7 @@ $SecurePasswordKey = ConvertFrom-SecureString $SecurePassword -Key $key
 
 $SecurePasswordKey Will be something like: 67453a1116743f0423413b16050a5345MgB8AHoAKwBPAE0AUgAzAGsAMAA3AHUAQwBkAHQAMwBXAE0AQwBlAGcAOQBuAEEAPQA9AHwAOAA1ADIAMgBhAGEAMgA1AGYAZgA2ADgAMQAxADIAOAA1ADkAYQA4ADAAYQA0ADgAOQA0ADQAMQA1ADIAYwA5ADAAZQAwADAAZAAxADgANQAxADIAOQBhAGUANwA3AGEAMQA4AGYANABjADEAZgA4ADkAZgAzADkANgA1ADQCGdP=
 
-## 3: Login to your utility server
+3: Login to your utility server
 - create a file C:\TEMP\MFAreset.txt and inside:
 
 userPrincipalName
@@ -25,7 +25,7 @@ User3@YourDomain.com
 
 - create a normal local user (not admin like MFAlocal) and add it just to "Remote Desktop Users"
 
-## 4: Open Your PowerShell editor and copy the code below on the utility server and save the script in e.g. C:\Scripts\MFARESET Folder
+4: Open Your PowerShell editor and copy the code below on the utility server and save the script in e.g. C:\Scripts\MFARESET Folder
 
 function Reset-MFASettings {
     
@@ -62,4 +62,4 @@ Reset-MFASettings
 Start-Sleep 3
 stop-process -Id $PID
 
-## 5: Right Click on C:\Scripts\MFARESET Folder => Security => Advanced=> Disable inheritance=> remove Users groups /All the groups except Admins 
+5: Right Click on C:\Scripts\MFARESET Folder => Security => Advanced=> Disable inheritance=> remove Users groups /All the groups except Admins 
