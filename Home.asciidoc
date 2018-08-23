@@ -1,0 +1,65 @@
+Just Global admin has access to reset MFA which is a pain for large organisation. Global Admin access is restricted to few people.
+for MFA delegation to your service-desk:
+
+1: Create a Global admin like : MFAReset@YourDomain.onmicrosoft.com and password "P@SSWORD!1"
+
+2: Open PS with Admin access (encrypt MFAReset Password)
+
+$PlainPassword = "P@SSWORD!1" ****MFAReset@YourDomain.onmicrosoft.com Password****
+
+$SecurePassword = $PlainPassword | ConvertTo-SecureString -AsPlainText -Force
+
+$key = (3,4,2,3,56,34,254,222,1,1,2,23,42,54,33,233,1,34,2,7,6,5,35,43) ***You Could change it***
+
+$SecurePasswordKey = ConvertFrom-SecureString $SecurePassword -Key $key 
+
+$SecurePasswordKey Will be something like: 67453a1116743f0423413b16050a5345MgB8AHoAKwBPAE0AUgAzAGsAMAA3AHUAQwBkAHQAMwBXAE0AQwBlAGcAOQBuAEEAPQA9AHwAOAA1ADIAMgBhAGEAMgA1AGYAZgA2ADgAMQAxADIAOAA1ADkAYQA4ADAAYQA0ADgAOQA0ADQAMQA1ADIAYwA5ADAAZQAwADAAZAAxADgANQAxADIAOQBhAGUANwA3AGEAMQA4AGYANABjADEAZgA4ADkAZgAzADkANgA1ADQCGdP=
+
+## 3: Login to your utility server
+- create a file C:\TEMP\MFAreset.txt and inside:
+
+userPrincipalName
+User1@YourDomain.com
+User2@YourDomain.com
+User3@YourDomain.com
+
+- create a normal local user (not admin like MFAlocal) and add it just to "Remote Desktop Users"
+
+## 4: Open Your PowerShell editor and copy the code below on the utility server and save the script in e.g. C:\Scripts\MFARESET Folder
+
+function Reset-MFASettings {
+    
+ Import-Csv C:\TEMP\MFAreset.txt | foreach-object {
+    $UPN=$_.userPrincipalName
+
+    $SecurePasswordKey = '67453a1116743f0423413b16050a5345MgB8AHoAKwBPAE0AUgAzAGsAMAA3AHUAQwBkAHQAMwBXAE0AQwBlAGcAOQBuAEEAPQA9AHwAOAA1ADIAMgBhAGEAMgA1AGYAZgA2ADgAMQAxADIAOAA1ADkAYQA4ADAAYQA0ADgAOQA0ADQAMQA1ADIAYwA5ADAAZQAwADAAZAAxADgANQAxADIAOQBhAGUANwA3AGEAMQA4AGYANABjADEAZgA4ADkAZgAzADkANgA1ADQCGdP='
+
+    $key = (3,4,2,3,56,34,254,222,1,1,2,23,42,54,33,233,1,34,2,7,6,5,35,43)
+
+    $SecurePassword = ConvertTo-SecureString -String $SecurePasswordKey -Key $key
+   
+    $MFAdmin = "MFARESET@worleyparsons.onmicrosoft.com"
+
+    $credential = New-Object System.Management.Automation.PsCredential($MFAdmin, $SecurePassword)
+    
+    Connect-MsolService -Credential $credential
+
+    $MSOLUser = Get-MSOLUser -UserPrincipalName $UPN
+
+    if($MSOLUser -ne $Null)
+    {           Set-MSOLUser -UserPrincipalName $UPN -StrongAuthenticationMethods @()
+                Write-output "MFA settings has been removed for account $UPN"
+           
+    }
+    else
+    {
+        Write-output "User with UPN $UPN does not exist!"
+    }
+  }
+}
+
+Reset-MFASettings
+Start-Sleep 3
+stop-process -Id $PID
+
+## 5: Right Click on C:\Scripts\MFARESET Folder => Security => Advanced=> Disable inheritance=> remove Users groups /All the groups except Admins 
